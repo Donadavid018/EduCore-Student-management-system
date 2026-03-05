@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduCore — Student Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0d0f14;--surface:#13161e;--surface2:#1a1e28;--border:rgba(255,255,255,0.07);--accent:#4ec9a0;--accent2:#5b7cfa;--danger:#f0614e;--text:#eef0f7;--muted:#7a7f96;--radius:14px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+    /* Left panel */
+    .left-panel{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px;background:var(--surface);border-right:1px solid var(--border);}
+    .mesh{position:absolute;inset:0;z-index:0;overflow:hidden;}
+    .mesh-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.18;animation:drift 12s ease-in-out infinite alternate;}
+    .mesh-blob:nth-child(1){width:420px;height:420px;background:#4ec9a0;top:-100px;left:-100px;}
+    .mesh-blob:nth-child(2){width:300px;height:300px;background:#5b7cfa;bottom:50px;right:-60px;animation-delay:-4s;}
+    .mesh-blob:nth-child(3){width:200px;height:200px;background:#a78bfa;top:50%;left:40%;animation-delay:-8s;}
+    @keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,40px) scale(1.08);}}
+    .grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:48px 48px;z-index:1;}
+    .left-content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;justify-content:space-between;}
+    .logo{display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#5b7cfa);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+    .logo h1{font-family:'DM Serif Display',serif;font-size:24px;letter-spacing:-0.5px;}
+    .logo span{color:var(--accent);}
+    .hero-text{animation:fadeUp 0.8s ease backwards;}
+    .hero-text h2{font-family:'DM Serif Display',serif;font-size:clamp(28px,3.5vw,46px);line-height:1.2;letter-spacing:-1px;margin-bottom:18px;}
+    .hero-text h2 em{font-style:italic;color:var(--accent);}
+    .hero-text p{font-size:15px;color:var(--muted);line-height:1.7;max-width:360px;}
+    /* Feature pills */
+    .features{display:flex;flex-direction:column;gap:12px;animation:fadeUp 0.8s 0.15s ease backwards;}
+    .feat{display:flex;align-items:center;gap:12px;font-size:13.5px;}
+    .feat-icon{width:34px;height:34px;border-radius:9px;background:rgba(78,201,160,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .feat span{color:var(--muted);}
+    /* Right panel */
+    .right-panel{display:flex;align-items:center;justify-content:center;padding:48px 40px;}
+    .form-card{width:100%;max-width:400px;animation:fadeUp 0.6s 0.1s ease backwards;}
+    .form-header{margin-bottom:32px;}
+    .student-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(78,201,160,.12);border:1px solid rgba(78,201,160,.25);color:var(--accent);font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.6px;}
+    .form-header h3{font-family:'DM Serif Display',serif;font-size:30px;letter-spacing:-0.5px;margin-bottom:6px;}
+    .form-header p{font-size:13px;color:var(--muted);}
+    .error-banner{display:flex;align-items:center;gap:10px;background:rgba(240,97,78,.1);border:1px solid rgba(240,97,78,.3);border-radius:10px;padding:12px 16px;font-size:13.5px;color:var(--danger);margin-bottom:24px;animation:shake 0.4s ease;}
+    @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+    .field{margin-bottom:18px;}
+    .field label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;}
+    .input-wrap{position:relative;}
+    .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--muted);pointer-events:none;}
+    .field input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:13px 14px 13px 42px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;}
+    .field input::placeholder{color:var(--muted);}
+    .field input:focus{border-color:var(--accent);background:var(--surface2);box-shadow:0 0 0 3px rgba(78,201,160,.12);}
+    .toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0;transition:color .2s;}
+    .toggle-pw:hover{color:var(--text);}
+    .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#5b7cfa);color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .15s,box-shadow .2s;letter-spacing:.2px;}
+    .btn-submit:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(78,201,160,.3);}
+    .btn-submit:active{transform:translateY(0);}
+    .divider{text-align:center;margin:22px 0;font-size:12.5px;color:var(--muted);}
+    .admin-link{display:block;text-align:center;margin-top:16px;font-size:13px;color:var(--muted);}
+    .admin-link a{color:var(--accent2);text-decoration:none;font-weight:500;}
+    .admin-link a:hover{text-decoration:underline;}
+    .help-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:12.5px;color:var(--muted);line-height:1.6;}
+    .help-box strong{color:var(--text);}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+    @media(max-width:768px){body{grid-template-columns:1fr;}.left-panel{display:none;}.right-panel{padding:40px 24px;}}
+  </style>
+</head>
+<body>
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="mesh"><div class="mesh-blob"></div><div class="mesh-blob"></div><div class="mesh-blob"></div></div>
+    <div class="grid-overlay"></div>
+    <div class="left-content">
+      <div class="logo"><div class="logo-icon">🎓</div><h1>Edu<span>Core</span></h1></div>
+      <div class="hero-text">
+        <h2>Your <em>academic</em><br/>portal awaits.</h2>
+        <p>Access your announcements, track assignments, apply for leave, and monitor your attendance — all from one place.</p>
+      </div>
+      <div class="features">
+        <div class="feat"><div class="feat-icon">📢</div><div><strong>Notices</strong><br/><span>Stay updated with latest announcements</span></div></div>
+        <div class="feat"><div class="feat-icon">📝</div><div><strong>Tasks</strong><br/><span>View and submit assignments on time</span></div></div>
+        <div class="feat"><div class="feat-icon">📋</div><div><strong>Leave</strong><br/><span>Apply for leave and track its status</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="form-card">
+      <div class="form-header">
+        <div class="student-badge">🎓 Student Portal</div>
+        <h3>Student Sign In</h3>
+        <p>Use the credentials provided by your administrator</p>
+      </div>
+
+      {% if error %}
+      <div class="error-banner"><span>⚠️</span> {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="field">
+          <label>Student Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" name="username" placeholder="Enter your username" required autocomplete="username"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePwd()">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit">Sign In to Student Portal</button>
+      </form>
+
+      <div class="help-box">
+        <strong>First time logging in?</strong><br/>
+        Your username and password were provided by your administrator when your account was created. Contact your admin if you don't have your credentials.
+      </div>
+
+      <div class="admin-link">
+        Are you an admin? <a href="{% url 'login' %}">Go to Admin Login →</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togglePwd(){const i=document.getElementById('password');const b=document.querySelector('.toggle-pw');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='text'?'🙈':'👁';}
+  </script>
+</body>
+</html>
